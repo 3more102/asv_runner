@@ -437,11 +437,20 @@ def _unique_param_ids(params):
         if len(param) != len(set(param)):
             counter = Counter(param)
             dupe_dict = {name: 0 for name, count in counter.items() if count > 1}
+            # Keep unique original representations unchanged, even when they
+            # look like one of the generated duplicate suffixes.
+            used = {name for name, count in counter.items() if count == 1}
             for j in range(len(param)):
                 name = param[j]
                 if name in dupe_dict:
-                    param[j] = f"{name} ({dupe_dict[name]})"
-                    dupe_dict[name] += 1
+                    suffix = dupe_dict[name]
+                    candidate = f"{name} ({suffix})"
+                    while candidate in used:
+                        suffix += 1
+                        candidate = f"{name} ({suffix})"
+                    param[j] = candidate
+                    used.add(candidate)
+                    dupe_dict[name] = suffix + 1
             params[i] = param
     return params
 
