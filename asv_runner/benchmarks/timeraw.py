@@ -69,7 +69,7 @@ class _SeparateProcessTimer:
         '''
         from __future__ import print_function
         from timeit import timeit, default_timer as timer
-        print(repr(timeit(stmt="""{stmt}""", setup="""{setup}""",
+        print(repr(timeit(stmt={stmt!r}, setup={setup!r},
                     number={number}, timer=timer)))
     '''
     ).strip()
@@ -93,8 +93,8 @@ class _SeparateProcessTimer:
             setup = ""
         stmt = textwrap.dedent(stmt)
         setup = textwrap.dedent(setup)
-        stmt = stmt.replace(r'"""', r"\"\"\"")
-        setup = setup.replace(r'"""', r"\"\"\"")
+        # repr in the template preserves source escapes through the child
+        # interpreter; timeit receives the original dedented strings.
 
         code = self.subprocess_tmpl.format(stmt=stmt, setup=setup, number=number)
 
