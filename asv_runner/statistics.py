@@ -479,20 +479,35 @@ class LaplacePosterior:
         been computed yet, it is computed by calling `_cdf_unnorm(math.inf)`.
 
         The function then scales `cdf` by `_cdf_norm` (making sure it does not
-        exceed `_cdf_norm`), computes the unnormalized PPF at this scaled value,
-        and transforms it back to the original scale.
+        exceed `_cdf_norm`) and computes the unnormalized PPF. For probabilities
+        in the unbounded upper tail, it instead inverts the survival integral
+        directly to avoid cancellation. The result is transformed back to the
+        original scale.
         """
-        if cdf < 0 or cdf > 1.0:
+        if not 0 <= cdf <= 1.0:
             return math.nan
 
         if self._y_scale == 0:
             return self.mle
+        if cdf == 0:
+            return -math.inf
+        if cdf == 1:
+            return math.inf
 
         if self._cdf_norm is None:
             self._cdf_norm = self._cdf_unnorm(math.inf)
 
         cdfx = min(cdf * self._cdf_norm, self._cdf_norm)
-        beta = self._ppf_unnorm(cdfx)
+        if cdfx > self._cdf_memo[len(self.y) - 1]:
+            # Beyond the last observation, the survival integral is
+            # (n * beta - sum(y))**(-nu) / (nu * n).
+            # Use the original probability's complement instead of subtracting
+            # almost equal unnormalized CDF terms in _ppf_unnorm.
+            n = len(self.y)
+            z = self.nu * n * ((1 - cdf) * self._cdf_norm)
+            beta = (z ** (-1 / self.nu) + sum(self.y)) / n if z > 0 else math.inf
+        else:
+            beta = self._ppf_unnorm(cdfx)
         return beta * self._y_scale + self.mle
 
 
