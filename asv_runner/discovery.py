@@ -229,6 +229,11 @@ def get_benchmark_from_name(root, name, extra_params=None):
                 benchmark = _get_benchmark(parts[-1], module, module_attr, class_attr)
                 break
 
+    # A Python source path is only a lookup hint: benchmark_name can rename
+    # that callable or assign the same public ID to another callable.
+    if benchmark is not None and benchmark.name != name:
+        benchmark = None
+
     if benchmark is None:
         for benchmark in disc_benchmarks(root):
             if benchmark.name == name:
