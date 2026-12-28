@@ -53,7 +53,7 @@ def binom_pmf(n, k, p):
         return 1.0 * (k == n)
 
     logp = math.log(p)
-    log1mp = math.log(1 - p)
+    log1mp = math.log1p(-p)
     lg1pn = math.lgamma(1 + n)
     lg1pnmk = math.lgamma(1 + n - k)
     lg1pk = math.lgamma(1 + k)
