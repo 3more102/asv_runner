@@ -16,8 +16,10 @@ def _token_fingerprint(code):
     SHA-256 of Python token stream, ignoring comments and non-semantic whitespace.
 
     Falls back to hashing the raw UTF-8 bytes if tokenization fails (e.g. incomplete
-    snippets). Used for default benchmark ``version`` so cosmetic edits do not
-    invalidate results (asv_runner#43).
+    snippets). The token fingerprint is an alternate identity; the primary benchmark
+    ``version`` remains the source-text hash. Earlier token fingerprints omitted
+    structural markers and can collide for semantically different code. Recompute
+    those fingerprints from source; do not treat the legacy hash as an alias.
     """
     if not code:
         return sha256(b"").hexdigest()
@@ -29,13 +31,15 @@ def _token_fingerprint(code):
             if toknum in (
                 tokenize.COMMENT,
                 tokenize.NL,
-                tokenize.NEWLINE,
-                tokenize.INDENT,
-                tokenize.DEDENT,
                 tokenize.ENDMARKER,
                 tokenize.ENCODING,
             ):
                 continue
+            # Logical line endings and changes in block depth affect Python
+            # semantics. Preserve their positions but not their spelling
+            # (e.g. tabs vs spaces or a missing final newline).
+            if toknum in (tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT):
+                tokval = ""
             tokens.append((toknum, tokval))
         payload = repr(tokens).encode("utf-8")
     except (tokenize.TokenError, IndentationError):
