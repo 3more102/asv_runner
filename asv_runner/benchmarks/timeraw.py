@@ -2,6 +2,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import textwrap
 from hashlib import sha256
 
@@ -69,8 +70,10 @@ class _SeparateProcessTimer:
         '''
         from __future__ import print_function
         from timeit import timeit, default_timer as timer
-        print(repr(timeit(stmt="""{stmt}""", setup="""{setup}""",
-                    number={number}, timer=timer)))
+        elapsed = timeit(stmt="""{stmt}""", setup="""{setup}""",
+                         number={number}, timer=timer)
+        with open({result_file!r}, "w", encoding="ascii") as result:
+            result.write(repr(elapsed))
     '''
     ).strip()
 
@@ -96,33 +99,42 @@ class _SeparateProcessTimer:
         stmt = stmt.replace(r'"""', r"\"\"\"")
         setup = setup.replace(r'"""', r"\"\"\"")
 
-        code = self.subprocess_tmpl.format(stmt=stmt, setup=setup, number=number)
+        # The timed code can print arbitrary text (including numbers) to stdout.
+        # Keep the measurement on a separate channel, written after timing.
+        with tempfile.TemporaryDirectory() as tmpdir:
+            result_file = os.path.join(tmpdir, "timing")
+            code = self.subprocess_tmpl.format(
+                stmt=stmt, setup=setup, number=number, result_file=result_file
+            )
 
-        evaler = textwrap.dedent(
-            """
-            import sys
-            code = sys.stdin.read()
-            exec(code)
-            """
-        )
+            evaler = textwrap.dedent(
+                """
+                import sys
+                code = sys.stdin.read()
+                exec(code)
+                """
+            )
 
-        proc = subprocess.Popen(
-            [sys.executable, "-c", evaler],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            env=self._child_environ(),
-        )
-        stdout, stderr = proc.communicate(input=code.encode("utf-8"))
-        # Forward timed-process stderr to this process so asv can record it
-        # (e.g. timeraw_count writes markers for number*repeat checks).
-        if stderr:
-            sys.stderr.write(stderr.decode("utf-8", errors="replace"))
-            sys.stderr.flush()
-        if proc.returncode != 0:
-            raise RuntimeError(f"Subprocess failed: {stderr.decode()}")
+            proc = subprocess.Popen(
+                [sys.executable, "-c", evaler],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=self._child_environ(),
+            )
+            stdout, stderr = proc.communicate(input=code.encode("utf-8"))
+            # Forward the timed process's output so asv can record it.
+            if stdout:
+                sys.stdout.write(stdout.decode("utf-8", errors="replace"))
+                sys.stdout.flush()
+            if stderr:
+                sys.stderr.write(stderr.decode("utf-8", errors="replace"))
+                sys.stderr.flush()
+            if proc.returncode != 0:
+                raise RuntimeError(f"Subprocess failed: {stderr.decode()}")
 
-        return float(stdout.decode("utf-8").strip())
+            with open(result_file, encoding="ascii") as result:
+                return float(result.read())
 
 
 class TimerawBenchmark(TimeBenchmark):
