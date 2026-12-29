@@ -10,6 +10,8 @@ import tokenize
 from collections import Counter
 from hashlib import sha256
 
+from .mark import SkipNotImplemented
+
 
 def _token_fingerprint(code):
     """
@@ -753,7 +755,9 @@ class Benchmark:
             self._redo_setup_next = True
             return
         self.do_teardown()
-        self.do_setup()
+        if self.do_setup():
+            # Abort timing just as _run does for an initially skipped setup.
+            raise SkipNotImplemented
 
     def do_teardown(self):
         if tuple(self._current_params) in self._skip_tuples:
