@@ -234,11 +234,9 @@ def parameterize_class_with(param_dict):
             raise TypeError(
                 "The parameterize_class_with decorator can only be used with classes"
             )
-        # Handle the single parameter case separately.
-        if len(param_dict) > 1:
-            cls.params = list(param_dict.values())
-        else:
-            cls.params = list(param_dict.values())[0]
+        # Retain the axis container even when there is just one key.
+        # Unwrapping it makes list/tuple-valued parameters look like extra axes.
+        cls.params = list(param_dict.values())
         cls.param_names = list(param_dict.keys())
         return cls
 
@@ -274,10 +272,8 @@ def parameterize_func_with(param_dict):
             raise TypeError(
                 "The parameterize_func_with decorator can only be used with functions"
             )
-        if len(param_dict) > 1:
-            func.params = list(param_dict.values())
-        else:
-            func.params = list(param_dict.values())[0]
+        # Keep the same explicit axis representation as the class decorator.
+        func.params = list(param_dict.values())
         func.param_names = list(param_dict.keys())
         return func
 
