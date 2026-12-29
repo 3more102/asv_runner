@@ -260,7 +260,7 @@ class Log:
         """
         if self._needs_newline:
             color_print("")
-        parts = record.msg.split("\n", 1)
+        parts = record.getMessage().split("\n", 1)
         first_line = parts[0]
         rest = None if len(parts) == 1 else parts[1]
         indent = self._indent + 1
