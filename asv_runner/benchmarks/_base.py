@@ -304,6 +304,20 @@ def _check_num_args(root, benchmark_name, func, min_num_args, max_num_args=None)
         )
         return True
 
+    # Benchmarks and their hooks are invoked with positional arguments only.
+    # A required keyword-only argument cannot be supplied by the runner,
+    # regardless of the number of positional parameters.
+    required_kwonly = [
+        name for name in info.kwonlyargs if name not in (info.kwonlydefaults or {})
+    ]
+    if required_kwonly:
+        print(
+            f"{benchmark_name!s}: required keyword-only arguments "
+            f"(for {func!r}{_get_sourceline_info(func, root)!s}): "
+            + ", ".join(required_kwonly)
+        )
+        return False
+
     max_args = len(info.args)
 
     if inspect.ismethod(func):
