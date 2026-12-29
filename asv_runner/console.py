@@ -314,8 +314,10 @@ class Log:
         A context manager to increase the indentation level.
         """
         self._indent += 1
-        yield
-        self._indent -= 1
+        try:
+            yield
+        finally:
+            self._indent -= 1
 
     def dot(self):
         if isatty(sys.stdout):
