@@ -5,7 +5,7 @@ import os
 import pkgutil
 import traceback
 
-from ._aux import update_sys_path
+from ._aux import _benchmark_root, update_sys_path
 from .benchmarks import benchmark_types
 
 
@@ -139,7 +139,7 @@ def disc_benchmarks(root, ignore_import_errors=False):
     `_get_benchmark` function. If this function returns a benchmark instance,
     the instance is yielded.
     """
-    root_name = os.path.basename(root)
+    root_name = os.path.basename(_benchmark_root(root))
 
     for module in disc_modules(root_name, ignore_import_errors=ignore_import_errors):
         for attr_name, module_attr in (
@@ -202,6 +202,7 @@ def get_benchmark_from_name(root, name, extra_params=None):
     else:
         param_idx = None
 
+    root = _benchmark_root(root)
     update_sys_path(root)
     benchmark = None
 

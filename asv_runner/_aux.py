@@ -3,6 +3,7 @@ import importlib
 import os
 import sys
 import tempfile
+from pathlib import Path
 
 from .benchmarks._maxrss import set_cpu_affinity
 
@@ -66,6 +67,12 @@ class SpecificImporter:
         return None
 
 
+def _benchmark_root(root):
+    # Ignore trailing separators/dot components without collapsing parent
+    # traversal through a symbolic link.
+    return str(Path(root).absolute())
+
+
 def update_sys_path(root):
     """
     Update sys.meta_path to include the SpecificImporter.
@@ -78,6 +85,7 @@ def update_sys_path(root):
     beginning, allowing the module to be imported using the SpecificImporter
     when it is encountered during the import process.
     """
+    root = _benchmark_root(root)
     sys.meta_path.insert(
         0, SpecificImporter(os.path.basename(root), os.path.dirname(root))
     )
