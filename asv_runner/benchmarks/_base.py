@@ -532,7 +532,7 @@ class Benchmark:
         """
         self.name = name
         self.func = func
-        self.pretty_name = getattr(func, "pretty_name", None)
+        self.pretty_name = _get_first_attr(attr_sources, "pretty_name", None)
         self._attr_sources = attr_sources
         self._setups = list(_get_all_attrs(attr_sources, "setup", True))[::-1]
         self._teardowns = list(_get_all_attrs(attr_sources, "teardown", True))
