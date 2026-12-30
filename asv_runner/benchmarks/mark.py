@@ -425,6 +425,9 @@ def timeout_at(seconds):
 _BENCHMARK_ATTRS = frozenset(
     {
         "pretty_name",
+        # TrackBenchmark resolves these from the same attribute sources.
+        "unit",
+        "type",
         "timeout",
         "version",
         "warmup_time",
@@ -458,7 +461,8 @@ def benchmark(**attrs):
     #### Parameters
     **attrs**
     : Keyword arguments stored as attributes on the decorated object.
-      Common keys: ``pretty_name``, ``timeout``, ``version``, ``warmup_time``,
+      Common keys: ``pretty_name``, ``unit``, ``type``, ``timeout``,
+      ``version``, ``warmup_time``,
       ``sample_time``, ``number``, ``repeat``, ``rounds``, ``min_run_count``,
       ``processes``, ``timer``, ``params``, ``param_names``.
 
