@@ -94,7 +94,11 @@ def quantile(x, q):
     j = int(math.floor(z))
     z -= j
 
-    return y[-1] if j == n - 1 else (1 - z) * y[j] + z * y[j + 1]
+    # An exact order statistic must not involve its neighbor, especially
+    # when that neighbor is infinite (0 * inf is NaN).
+    if z == 0 or j == n - 1:
+        return y[j]
+    return (1 - z) * y[j] + z * y[j + 1]
 
 
 def quantile_ci(x, q, alpha_min=0.01):
