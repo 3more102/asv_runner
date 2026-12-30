@@ -60,7 +60,7 @@ def _get_benchmark(attr_name, module, klass, func):
     mname_parts = module.__name__.split(".", 1)[1:]
     if klass is None:
         if name is None:
-            name = ".".join(mname_parts + [func.__name__])
+            name = ".".join(mname_parts + [attr_name])
         sources = [func, module]
     else:
         instance = klass()
