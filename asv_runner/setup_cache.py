@@ -1,5 +1,8 @@
 import json
+import os
 import pickle
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ._aux import set_cpu_affinity_from_params
 from .discovery import get_benchmark_from_name
@@ -39,5 +42,8 @@ def _setup_cache(args):
 
     benchmark = get_benchmark_from_name(benchmark_dir, benchmark_id)
     cache = benchmark.do_setup_cache()
-    with open("cache.pickle", "wb") as fd:
-        pickle.dump(cache, fd)
+    with TemporaryDirectory(dir=".") as staging:
+        cached = Path(staging) / "cache.pickle"
+        with cached.open("wb") as fd:
+            pickle.dump(cache, fd)
+        os.replace(cached, "cache.pickle")
