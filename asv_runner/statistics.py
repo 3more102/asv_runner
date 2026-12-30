@@ -434,7 +434,8 @@ class LaplacePosterior:
         #### Notes
         This function computes the CDF by first checking if the scale of the
         distribution `_y_scale` is zero.  If so, it returns 1 if `beta` is
-        greater than the maximum likelihood estimate `mle`, and 0 otherwise.
+        greater than or equal to the maximum likelihood estimate `mle`, and 0
+        otherwise.
 
         The `beta` value is then transformed by subtracting the maximum
         likelihood estimate `mle` and dividing by `_y_scale`.
@@ -445,8 +446,10 @@ class LaplacePosterior:
         The function then computes the unnormalized CDF at `beta` and normalizes
         it by dividing with `_cdf_norm`.
         """
+        if beta != beta:
+            return beta
         if self._y_scale == 0:
-            return 1.0 * (beta > self.mle)
+            return 1.0 * (beta >= self.mle)
 
         beta = (beta - self.mle) / self._y_scale
 
