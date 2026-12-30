@@ -75,9 +75,13 @@ for module_name in asv_modules:
             name for _, name, _ in pkgutil.iter_modules([str(benchmarks_path)])
         ]
         for submodule_name in benchmark_submodules:
-            submodule = importlib.import_module(
-                f"{module_name}.benchmarks.{submodule_name}"
-            )
+            try:
+                submodule = importlib.import_module(
+                    f"{module_name}.benchmarks.{submodule_name}"
+                )
+            except (ImportError, NotRequired):
+                # An unavailable optional benchmark must not hide its siblings.
+                continue
             if "export_as_benchmark" in dir(submodule):
                 benchmark_types.extend(iter(getattr(submodule, "export_as_benchmark")))
     except (ImportError, NotRequired):
