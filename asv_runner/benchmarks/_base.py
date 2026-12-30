@@ -1,8 +1,8 @@
 import cProfile as profile
 import inspect
 import io
-import itertools
 import math
+import operator
 import os
 import re
 import textwrap
@@ -619,13 +619,21 @@ class Benchmark:
         `_params` list.
         """
         try:
-            (self._current_params,) = itertools.islice(
-                itertools.product(*self._params), param_idx, param_idx + 1
-            )
-        except ValueError:
+            idx = operator.index(param_idx)
+            if idx < 0:
+                raise ValueError
+            selected = []
+            # Cartesian product order changes the rightmost axis fastest.
+            for axis in reversed(self._params):
+                idx, index = divmod(idx, len(axis))
+                selected.append(axis[index])
+            if idx:
+                raise ValueError
+        except (TypeError, ValueError, ZeroDivisionError):
             raise ValueError(
                 f"Invalid benchmark parameter permutation index: {param_idx!r}"
             )
+        self._current_params = tuple(reversed(selected))
 
     def set_cache(self, cache):
         """
