@@ -36,8 +36,15 @@ def _timing(argv):
         usage="python -masv.benchmark timing [options] STATEMENT"
     )
     parser.add_argument("--setup", action="store", default=(lambda: None))
-    parser.add_argument("--number", action="store", type=int, default=0)
-    parser.add_argument("--repeat", action="store", type=int, default=0)
+
+    def nonnegative_int(value):
+        count = int(value)
+        if count < 0:
+            raise argparse.ArgumentTypeError("must be a non-negative integer")
+        return count
+
+    parser.add_argument("--number", action="store", type=nonnegative_int, default=0)
+    parser.add_argument("--repeat", action="store", type=nonnegative_int, default=0)
     parser.add_argument(
         "--timer",
         action="store",
