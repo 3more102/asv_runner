@@ -482,11 +482,19 @@ class LaplacePosterior:
         exceed `_cdf_norm`), computes the unnormalized PPF at this scaled value,
         and transforms it back to the original scale.
         """
-        if cdf < 0 or cdf > 1.0:
+        if not 0 <= cdf <= 1.0:
             return math.nan
 
         if self._y_scale == 0:
             return self.mle
+
+        # For a non-degenerate posterior the support is unbounded.
+        # Inverting a rounded cumulative integral at an endpoint can
+        # otherwise yield a finite value.
+        if cdf == 0:
+            return -math.inf
+        if cdf == 1:
+            return math.inf
 
         if self._cdf_norm is None:
             self._cdf_norm = self._cdf_unnorm(math.inf)
