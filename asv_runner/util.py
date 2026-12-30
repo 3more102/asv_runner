@@ -156,11 +156,10 @@ def human_time(seconds, err=None):
         # nan
         return "n/a"
 
-    for i in range(len(units) - 1):
-        if scale < units[i + 1][1]:
+    for i in range(len(units)):
+        if i == len(units) - 1 or scale < units[i + 1][1]:
             str_time = human_float(seconds / units[i][1], 3, significant_zeros=True)
             if err is None:
                 return f"{str_time:s}{units[i][0]}"
             str_err = human_float(err / units[i][1], 1, truncate_small=2)
             return f"{str_time:s}±{str_err:s}{units[i][0]}"
-    return "~0"
