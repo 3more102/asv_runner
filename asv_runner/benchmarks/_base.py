@@ -534,7 +534,20 @@ class Benchmark:
         self.func = func
         self.pretty_name = getattr(func, "pretty_name", None)
         self._attr_sources = attr_sources
-        self._setups = list(_get_all_attrs(attr_sources, "setup", True))[::-1]
+        self._setups = []
+        self._cache_setups = []
+        for source in attr_sources:
+            setup = _get_attr(source, "setup", True)
+            if setup is None:
+                continue
+            self._setups.append(setup)
+            # Bound methods are distinguishable by their callable type, but
+            # static methods look like free functions. Keep the originating
+            # source to avoid executing class hooks in the cache phase.
+            if inspect.ismodule(source) or inspect.isroutine(source):
+                self._cache_setups.append(setup)
+        self._setups.reverse()
+        self._cache_setups.reverse()
         self._teardowns = list(_get_all_attrs(attr_sources, "teardown", True))
         self._setup_cache = _get_first_attr(attr_sources, "setup_cache", None)
         self.setup_cache_key = get_setup_cache_key(self._setup_cache)
@@ -667,7 +680,7 @@ class Benchmark:
     @staticmethod
     def _is_parameter_free_setup(setup):
         """
-        True if ``setup`` is a module-level hook callable with no arguments.
+        True if an eligible setup hook can be called with no arguments.
 
         Module-level ``setup(*args, **kwargs)`` (pandas seed, asv#1592) runs
         before ``setup_cache``. Bound class ``setup(self)`` and
@@ -765,9 +778,9 @@ class Benchmark:
     def do_setup_cache(self):
         # Run parameter-free setup hooks before setup_cache (asv#1592).
         # Module-level ``setup(*args, **kwargs)`` (e.g. pandas random seed) is
-        # included; class setups that require benchmark params run in do_setup.
+        # included; class setups (including static methods) run in do_setup.
         if self._setup_cache is not None:
-            for setup in self._setups:
+            for setup in self._cache_setups:
                 if self._is_parameter_free_setup(setup):
                     setup()
             return self._setup_cache()

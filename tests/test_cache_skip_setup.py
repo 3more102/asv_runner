@@ -4,6 +4,7 @@
 
 import os
 import sys
+import types
 import unittest
 
 # Allow running without install: repo root on path
@@ -93,10 +94,10 @@ class TestCacheSkipAndSetup(unittest.TestCase):
         track_fn.setup = class_setup
         track_fn.setup_cache = setup_cache
 
-        b = _make_track_benchmark(track_fn, "mod.track_seed")
-        # Inject module-level setup at front of MRO-style list (as discovery does).
-        b._setups = [module_setup, class_setup]
-        b._setup_cache = setup_cache
+        module = types.ModuleType("mod")
+        module.setup = module_setup
+        # Supply actual attribute sources so setup scope is tested too.
+        b = TrackBenchmark("mod.track_seed", track_fn, [track_fn, module])
 
         out = b.do_setup_cache()
         self.assertEqual(out, {"ok": True})
