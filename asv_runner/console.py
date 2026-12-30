@@ -117,9 +117,9 @@ def _write_with_fallback(s, fileobj):
     This function first tries to write the input string `s` to the file object
     `fileobj`. If a `UnicodeError` occurs during this process (indicating that the
     string contains characters not representable in the file's encoding), the function
-    falls back to encoding the string in the locale's preferred encoding before writing.
+    falls back to the stream's encoding (or the locale when unavailable).
 
-    If the string `s` still cannot be encoded in the locale's preferred encoding, the
+    If the string `s` still cannot be encoded in that encoding, the
     function translates the string to replace problematic Unicode characters with
     ASCII ones using the `_unicode_translations` dictionary, and then encodes and
     writes the resulting string to `fileobj` using the "replace" error handling scheme
@@ -135,7 +135,7 @@ def _write_with_fallback(s, fileobj):
         fileobj.write(s)
         return
     # Fall back to writing bytes
-    enc = locale.getpreferredencoding()
+    enc = getattr(fileobj, "encoding", None) or locale.getpreferredencoding()
     try:
         b = s.encode(enc)
     except UnicodeError:
