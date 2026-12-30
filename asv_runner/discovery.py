@@ -229,7 +229,9 @@ def get_benchmark_from_name(root, name, extra_params=None):
                 benchmark = _get_benchmark(parts[-1], module, module_attr, class_attr)
                 break
 
-    if benchmark is None:
+    # A physical Python name can differ from its declared benchmark_name.
+    # Only use the fast path if it resolved the requested benchmark ID.
+    if benchmark is None or benchmark.name != name:
         for benchmark in disc_benchmarks(root):
             if benchmark.name == name:
                 break
