@@ -235,7 +235,7 @@ def parameterize_class_with(param_dict):
                 "The parameterize_class_with decorator can only be used with classes"
             )
         # Handle the single parameter case separately.
-        if len(param_dict) > 1:
+        if len(param_dict) != 1:
             cls.params = list(param_dict.values())
         else:
             cls.params = list(param_dict.values())[0]
@@ -274,7 +274,7 @@ def parameterize_func_with(param_dict):
             raise TypeError(
                 "The parameterize_func_with decorator can only be used with functions"
             )
-        if len(param_dict) > 1:
+        if len(param_dict) != 1:
             func.params = list(param_dict.values())
         else:
             func.params = list(param_dict.values())[0]
