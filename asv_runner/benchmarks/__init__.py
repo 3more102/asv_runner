@@ -53,8 +53,12 @@ submodule_names = [
 asv_modules = []
 for dist in distributions():
     name = dist.metadata.get("Name", None)
-    if isinstance(name, str) and name.startswith("asv_bench"):
-        asv_modules.append(name)
+    if isinstance(name, str):
+        # Distribution names can use hyphens where Python module names use
+        # underscores (e.g. asv-bench-foo installs asv_bench_foo).
+        module_name = name.replace("-", "_")
+        if module_name.startswith("asv_bench"):
+            asv_modules.append(module_name)
 benchmark_types = []
 
 # Builtin modules
