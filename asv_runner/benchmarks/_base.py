@@ -75,7 +75,8 @@ def _get_attr(source, name, ignore_case=False):
     attrs = [getattr(source, key) for key in dir(source) if key.lower() == name.lower()]
 
     if len(attrs) > 1:
-        raise ValueError(f"{source.__name__} contains multiple {name} functions.")
+        source_name = getattr(source, "__name__", type(source).__name__)
+        raise ValueError(f"{source_name} contains multiple {name} functions.")
     elif len(attrs) == 1:
         return attrs[0]
     else:
