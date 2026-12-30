@@ -30,12 +30,13 @@ def _token_fingerprint(code):
                 tokenize.COMMENT,
                 tokenize.NL,
                 tokenize.NEWLINE,
-                tokenize.INDENT,
-                tokenize.DEDENT,
                 tokenize.ENDMARKER,
                 tokenize.ENCODING,
             ):
                 continue
+            # Keep block boundaries, but ignore the spelling/width of indentation.
+            if toknum == tokenize.INDENT:
+                tokval = ""
             tokens.append((toknum, tokval))
         payload = repr(tokens).encode("utf-8")
     except (tokenize.TokenError, IndentationError):
