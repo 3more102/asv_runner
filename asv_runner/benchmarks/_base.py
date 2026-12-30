@@ -201,7 +201,9 @@ def get_source_code(items):
             if not lines:
                 continue
 
-            src = "\n".join(line.rstrip() for line in lines)
+            # Preserve spaces and tabs in multiline string literals. Removing
+            # all trailing whitespace can erase a semantic source change.
+            src = "\n".join(line.rstrip("\r\n") for line in lines)
             src = textwrap.dedent(src)
 
         class_name = None
