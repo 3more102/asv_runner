@@ -79,5 +79,8 @@ def _run(args):
     finally:
         benchmark.do_teardown()
 
+    # Validate serialization before touching the result file. A failed
+    # tracking benchmark must not leave a truncated (invalid) JSON result.
+    result_json = json.dumps(result)
     with open(result_file, "w") as fp:
-        json.dump(result, fp)
+        fp.write(result_json)
