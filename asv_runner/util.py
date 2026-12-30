@@ -77,7 +77,7 @@ def human_float(value, significant=3, truncate_small=None, significant_zeros=Fal
 
     if magnitude <= -5 or magnitude >= 9:
         # Too many digits, use scientific notation
-        fmt = f"{{0:.{significant}e}}"
+        fmt = f"{{0:.{max(0, significant - 1)}e}}"
     elif value == int(value) or num_digits <= 0:
         value = int(round(value, num_digits))
         fmt = "{0:d}"
@@ -92,8 +92,9 @@ def human_float(value, significant=3, truncate_small=None, significant_zeros=Fal
             formatted = formatted[:-1]
 
     if significant_zeros and "." not in formatted:
-        if len(formatted) < significant:
-            formatted += "." + "0" * (significant - len(formatted))
+        digits = len(formatted) - len(sign)
+        if digits < significant:
+            formatted += "." + "0" * (significant - digits)
 
     return formatted
 
