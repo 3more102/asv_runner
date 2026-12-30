@@ -25,6 +25,8 @@ def _normalize_timeraw_env(env):
     **TypeError**
     : If ``env`` is not a ``dict``, or any value is ``None`` (cannot be a real
     env entry; refusing to coerce to the string ``"None"``).
+    **ValueError**
+    : If distinct keys normalize to the same environment variable name.
     """
     if env is None:
         return None
@@ -41,7 +43,10 @@ def _normalize_timeraw_env(env):
                 f"timeraw env values must not be None (key {key!r}); "
                 "omit the key instead"
             )
-        out[str(key)] = str(value)
+        normalized_key = str(key)
+        if normalized_key in out:
+            raise ValueError(f"duplicate timeraw environment key: {normalized_key!r}")
+        out[normalized_key] = str(value)
     return out
 
 
