@@ -776,7 +776,12 @@ class Benchmark:
         if tuple(self._current_params) in self._skip_tuples:
             # Skip
             return
-        return self.run(*self._build_params())
+        result = self.run(*self._build_params())
+        # A run can consume the state prepared by setup even when no timer
+        # calls redo_setup (e.g. track and memory benchmarks). Profiling
+        # the next call must therefore start with freshly prepared state.
+        self._redo_setup_next = True
+        return result
 
     def do_profile(self, filename=None):
         """
